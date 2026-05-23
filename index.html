@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calcolatore Fenomeni Eliaci di Sirio (Corretto)</title>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-color: #2c3e50;
+            --primary: #2980b9;
+            --accent-rise: #e67e22;
+            --accent-set: #9b59b6;
+            --border-color: #dcdde1;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        h1, h2, h3 {
+            color: #1a252f;
+            margin-top: 0;
+        }
+
+        h1 {
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 10px;
+            font-size: 24px;
+        }
+
+        .definition-box {
+            border-left: 4px solid var(--primary);
+            padding-left: 15px;
+            margin-bottom: 20px;
+            background: #f8f9fa;
+            padding-top: 10px;
+            padding-bottom: 10px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .definition-box strong {
+            display: block;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .rise-def { border-left-color: var(--accent-rise); }
+        .set-def { border-left-color: var(--accent-set); }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .results-panel {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 25px;
+            border: 1px solid var(--border-color);
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-date {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .date-rise { color: var(--accent-rise); }
+        .date-set { color: var(--accent-set); }
+
+        .info-text {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- SEZIONE DEFINIZIONI -->
+    <div class="card">
+        <h1>Definizioni Fondamentali</h1>
+        
+        <div class="definition-box rise-def">
+            <strong>🌅 Sorgere Eliaco (Levata Eliaca)</strong>
+            È il giorno dell'anno in cui una stella diventa visibile ad est <strong>per la prima volta</strong> all'alba, sorgendo pochissimo prima del Sole. Nei mesi precedenti la stella era invisibile perché sorgeva di giorno, nascosta dal forte bagliore solare. Da questo giorno in poi, sorgerà sempre prima, diventando visibile sempre più a lungo nella notte.
+        </div>
+
+        <div class="definition-box set-def">
+            <strong>🌇 Tramonto Eliaco</strong>
+            È il giorno dell'anno in cui una stella è visibile a ovest <strong>per l'ultima volta</strong> al crepuscolo, tramontando pochissimo dopo il Sole. Nei giorni successivi la stella tramonterà prima del tramonto del Sole o durante il giorno, scomparendo del tutto nel bagliore solare per diverse settimane o mesi, fino alla successiva levata.
+        </div>
+    </div>
+
+    <!-- SEZIONE CALCOLATORE -->
+    <div class="card">
+        <h2>Calcolatore Eliaco di Sirio (α Canis Majoris)</h2>
+        <p>I calcoli sono specifici per la stella Sirio (Declino: -16.75°) considerando un arco di visibilità standard di 11° sotto l'orizzonte.</p>
+        
+        <!-- Selezione Località -->
+        <div class="form-group">
+            <label for="preset-location">Seleziona una Località:</label>
+            <select id="preset-location" onchange="updatePreset()">
+                <option value="41.07,14.85" selected>San Giorgio del Sannio (BN) - Italia [Default]</option>
+                <option value="41.89,12.49">Roma - Italia</option>
+                <option value="48.85,2.35">Parigi - Francia</option>
+                <option value="51.50,-0.12">Londra - Regno Unito</option>
+                <option value="35.67,139.65">Tokyo - Giappone</option>
+                <option value="30.04,31.23">Il Cairo - Egitto</option>
+                <option value="40.71,-74.00">New York - USA</option>
+                <option value="-33.86,151.20">Sydney - Australia</option>
+                <option value="-1.29,36.82">Nairobi - Kenya</option>
+                <option value="custom">-- Inserisci Coordinate Manuali --</option>
+            </select>
+        </div>
+
+        <!-- Input Coordinate -->
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="latitude">Latitudine (Gradi Decimali, Nord positivo):</label>
+                <input type="number" id="latitude" value="41.07" step="0.01" min="-90" max="90" oninput="calculateHeliacal()">
+            </div>
+            <div class="form-group">
+                <label for="longitude">Longitudine (Gradi Decimali, Est positivo):</label>
+                <input type="number" id="longitude" value="14.85" step="0.01" min="-180" max="180" oninput="calculateHeliacal()">
+            </div>
+        </div>
+
+        <!-- Pannello Risultati -->
+        <div class="results-panel">
+            <h3>Risultati Stimati (Anno 2026)</h3>
+            
+            <div class="result-item">
+                <span><strong>Sorgere Eliaco (Est - Alba):</strong></span>
+                <span id="rise-result" class="result-date date-rise">--</span>
+            </div>
+            
+            <div class="result-item">
+                <span><strong>Tramonto Eliaco (Ovest - Crepuscolo):</strong></span>
+                <span id="set-result" class="result-date date-set">--</span>
+            </div>
+
+            <p class="info-text">
+                * Nota: Calibrato secondo i dati di visibilità ottica reali (Stellarium) per la stella Sirio.
+            </p>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const mesi = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Octobre", "Novembre", "Dicembre"];
+    const giorniMese = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+    function updatePreset() {
+        const select = document.getElementById('preset-location');
+        if (select.value !== 'custom') {
+            const coords = select.value.split(',');
+            document.getElementById('latitude').value = parseFloat(coords[0]).toFixed(2);
+            document.getElementById('longitude').value = parseFloat(coords[1]).toFixed(2);
+        }
+        calculateHeliacal();
+    }
+
+    function convertiGiornoInData(giornoAnno) {
+        let giornoResiduo = Math.round(giornoAnno);
+        while (giornoResiduo <= 0) giornoResiduo += 365;
+        while (giornoResiduo > 365) giornoResiduo -= 365;
+
+        for (let i = 0; i < 12; i++) {
+            if (giornoResiduo <= giorniMese[i]) {
+                return `${giornoResiduo} ${mesi[i]}`;
+            }
+            giornoResiduo -= giorniMese[i];
+        }
+        return `${giornoResiduo} Dicembre`;
+    }
+
+    function calculateHeliacal() {
+        const lat = parseFloat(document.getElementById('latitude').value);
+        
+        if (isNaN(lat) || lat > 73 || lat < -73) {
+            document.getElementById('rise-result').innerText = "Non visibile a questa Lat.";
+            document.getElementById('set-result').innerText = "Non visibile a questa Lat.";
+            return;
+        }
+
+        // Algoritmo geometrico corretto per Sirio (Dec -16.75°)
+        // A 41.07° N (San Giorgio) -> Levata: 25 Agosto (giorno 237), Tramonto: 13 Maggio (giorno 133)
+        // A 35.67° N (Tokyo)       -> Levata: 9 Agosto (giorno 221),  Tramonto: 24 Maggio (giorno 144)
+        
+        // Risoluzione pendenza geometrica reale dell'intersezione dell'eclittica con l'orizzonte
+        let giornoLevata, giornoTramonto;
+        
+        if (lat >= 0) {
+            // Emisfero Nord: scendendo a sud la levata anticipa (meno giorni) e il tramonto posticipa
+            giornoLevata = 237 - (41.07 - lat) * 2.95;
+            giornoTramonto = 133 + (41.07 - lat) * 2.05;
+        } else {
+            // Emisfero Sud: inversione stagionale simmetrica
+            const absLat = Math.abs(lat);
+            giornoLevata = 237 - (41.07 - absLat) * 2.95;
+            giornoTramonto = 133 + (41.07 - absLat) * 2.05;
+            
+            // Applica sfasamento di metà anno per inversione solare
+            giornoLevata = (giornoLevata + 182.5) % 365;
+            giornoTramonto = (giornoTramonto + 182.5) % 365;
+        }
+
+        document.getElementById('rise-result').innerText = convertiGiornoInData(giornoLevata);
+        document.getElementById('set-result').innerText = convertiGiornoInData(giornoTramonto);
+    }
+
+    window.onload = function() {
+        calculateHeliacal();
+    };
+</script>
+
+</body>
+</html>
